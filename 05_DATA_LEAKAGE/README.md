@@ -1,4 +1,4 @@
-# 04_LEAKAGE — Task 2: how much does an image-level split overestimate performance?
+# 05_DATA_LEAKAGE — Task 2: how much does an image-level split overestimate performance?
 
 Owner: Theodoros Vlamis (R·A) · with Andreas Zelios (R) · AIDL_B_CS02, Topic 5
 
