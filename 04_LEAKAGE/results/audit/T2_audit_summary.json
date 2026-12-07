@@ -1,0 +1,43 @@
+{
+ "source": "ham10000_preprocessed_224_crop.zip",
+ "source_sha256_12": "49902f35ab31",
+ "split_fractions": {
+  "train": 0.8,
+  "val": 0.1,
+  "test": 0.1
+ },
+ "sizes": {
+  "V1": {
+   "train": 8012,
+   "val": 1002,
+   "test": 1001
+  },
+  "V2b": {
+   "train": 8014,
+   "val": 1004,
+   "test": 997
+  }
+ },
+ "max_class_mix_deviation_pp": 0.19,
+ "V1_leaked_pct": {
+  "test": 38.5,
+  "val": 40.5
+ },
+ "V1_test_leaked_pct_per_class": {
+  "nv": 26.1,
+  "mel": 75.0,
+  "bkl": 62.7,
+  "bcc": 53.8,
+  "akiec": 40.6,
+  "vasc": 50.0,
+  "df": 81.8
+ },
+ "random_splits_test_leaked_pct": {
+  "mean": 38.9,
+  "min": 35.4,
+  "max": 41.8,
+  "n": 100
+ },
+ "V2b_leaked_images": 0,
+ "V2b_duplicate_pairs_split_across_sets": 0
+}
