@@ -1,0 +1,665 @@
+{
+ "primary_run": "d_finetune_aug",
+ "chosen_on": "V2b validation balanced accuracy, seed 42 (ties: lower NLL)",
+ "seeds": [
+  42,
+  43,
+  44
+ ],
+ "n_boot": 2000,
+ "settings": {
+  "run": "d_finetune_aug",
+  "norm_mode": "imagenet",
+  "model": "efficientnet_b0",
+  "dropout": 0.35,
+  "freeze_backbone": false,
+  "augment": true,
+  "imbalance": "sampler_class",
+  "label_smoothing": 0.0,
+  "batch_size": 32,
+  "weight_decay": 0.0001,
+  "lr_head": 0.001,
+  "lr_backbone": 0.0001,
+  "lr_schedule": "plateau",
+  "plateau_factor": 0.5,
+  "plateau_patience": 5,
+  "cosine_epochs": 50,
+  "min_lr_factor": 0.01,
+  "warmup": false,
+  "warmup_epochs": 1,
+  "max_epochs": 200,
+  "patience": 15,
+  "weights": "IMAGENET1K_V1",
+  "amp": true,
+  "augmentation": "flips + rot90 (0/90/180/270) + RandomResizedCrop(0.85-1.0), no colour jitter",
+  "trainable_params": 4016515,
+  "total_params": 4016515
+ },
+ "V1_test_leaked_pct": 38.46153846153847,
+ "main_seed_mean": {
+  "balanced accuracy": {
+   "V1": 0.8244803082489649,
+   "V1 low": 0.7855435319824435,
+   "V1 high": 0.8602980213907266,
+   "V2b": 0.7431860204557922,
+   "V2b low": 0.6959634946632736,
+   "V2b high": 0.7914776158661577,
+   "diff": 0.08129428779317271,
+   "diff low": 0.017759103327767846,
+   "diff high": 0.13928420295097893,
+   "share of resamples with V1 <= V2b": 0.006
+  },
+  "macro-F1": {
+   "V1": 0.8126372815289468,
+   "V1 low": 0.7768865901458366,
+   "V1 high": 0.8439183585290132,
+   "V2b": 0.7045922429726296,
+   "V2b low": 0.6584062374965497,
+   "V2b high": 0.7449202270170361,
+   "diff": 0.1080450385563172,
+   "diff low": 0.05205773196840599,
+   "diff high": 0.1630612513255915,
+   "share of resamples with V1 <= V2b": 0.0005
+  },
+  "accuracy": {
+   "V1": 0.8694638694638694,
+   "V1 low": 0.8518148518148517,
+   "V1 high": 0.8871210018962293,
+   "V2b": 0.7883650952858575,
+   "V2b low": 0.7627496511266353,
+   "V2b high": 0.8142133341504186,
+   "diff": 0.08109877417801192,
+   "diff low": 0.048991866708360816,
+   "diff high": 0.11384155189104618,
+   "share of resamples with V1 <= V2b": 0.0
+  },
+  "melanoma sensitivity": {
+   "V1": 0.8035714285714285,
+   "V1 low": 0.7403968069140403,
+   "V1 high": 0.8618618618618618,
+   "V2b": 0.7909090909090909,
+   "V2b low": 0.71066878117545,
+   "V2b high": 0.8608669348960608,
+   "diff": 0.012662337662337597,
+   "diff low": -0.08563193991116676,
+   "diff high": 0.11628885162708281,
+   "share of resamples with V1 <= V2b": 0.402
+  },
+  "melanoma specificity": {
+   "V1": 0.9400074990626172,
+   "V1 low": 0.9267542976685976,
+   "V1 high": 0.9533494974438738,
+   "V2b": 0.8635851183765503,
+   "V2b low": 0.8395266692008662,
+   "V2b high": 0.8860031700582882,
+   "diff": 0.07642238068606688,
+   "diff low": 0.04983656707587816,
+   "diff high": 0.10522538505222119,
+   "share of resamples with V1 <= V2b": 0.0
+  },
+  "AUROC mel vs nv": {
+   "V1": 0.9642501776830136,
+   "V1 low": 0.9496627342830295,
+   "V1 high": 0.9765814353809628,
+   "V2b": 0.9349370769160874,
+   "V2b low": 0.9079666902473517,
+   "V2b high": 0.9576594070266305,
+   "diff": 0.02931310076692617,
+   "diff low": 0.0021899053392659463,
+   "diff high": 0.059504201866213934,
+   "share of resamples with V1 <= V2b": 0.018
+  },
+  "ECE (lower = better)": {
+   "V1": 0.0758238652747252,
+   "V1 low": 0.0641590385185667,
+   "V1 high": 0.09297140680903185,
+   "V2b": 0.10329696299899697,
+   "V2b low": 0.08535251460465537,
+   "V2b high": 0.1266747294757287,
+   "diff": -0.02747309772427177,
+   "diff low": -0.053834659903020304,
+   "diff high": -0.002363767309736774,
+   "share of resamples with V1 <= V2b": 0.9845
+  },
+  "NLL (lower = better)": {
+   "V1": 0.5383115588944094,
+   "V1 low": 0.44962774558729107,
+   "V1 high": 0.635524547983479,
+   "V2b": 0.6486769091338894,
+   "V2b low": 0.55335833822345,
+   "V2b high": 0.7454106221555089,
+   "diff": -0.11036535023948002,
+   "diff low": -0.2500737849329302,
+   "diff high": 0.02762206277910858,
+   "share of resamples with V1 <= V2b": 0.942
+  },
+  "mean confidence": {
+   "V1": 0.9411864959507158,
+   "V1 low": 0.9354588633964184,
+   "V1 high": 0.9472240484194445,
+   "V2b": 0.8886430103945169,
+   "V2b low": 0.8798266027568901,
+   "V2b high": 0.8974539167996123,
+   "diff": 0.05254348555619892,
+   "diff low": 0.04231231281417659,
+   "diff high": 0.0632773738502399,
+   "share of resamples with V1 <= V2b": 0.0
+  }
+ },
+ "per_seed": [
+  {
+   "seed": 42,
+   "metric": "balanced accuracy",
+   "V1": 0.8376073153924966,
+   "V2b": 0.7764261254487358,
+   "diff": 0.06118118994376076,
+   "diff low": -0.005190407504658916,
+   "diff high": 0.12559011237755646
+  },
+  {
+   "seed": 42,
+   "metric": "melanoma sensitivity",
+   "V1": 0.7857142857142857,
+   "V2b": 0.7363636363636363,
+   "diff": 0.04935064935064937,
+   "diff low": -0.07780010937927269,
+   "diff high": 0.17542902951009384
+  },
+  {
+   "seed": 42,
+   "metric": "AUROC mel vs nv",
+   "V1": 0.9704157782515992,
+   "V2b": 0.9295352323838081,
+   "diff": 0.04088054586779111,
+   "diff low": 0.01133126809971741,
+   "diff high": 0.07564563055287449
+  },
+  {
+   "seed": 43,
+   "metric": "balanced accuracy",
+   "V1": 0.8177360352866749,
+   "V2b": 0.7177697211559234,
+   "diff": 0.09996631413075152,
+   "diff low": 0.014937797529446604,
+   "diff high": 0.18015422623918492
+  },
+  {
+   "seed": 43,
+   "metric": "melanoma sensitivity",
+   "V1": 0.7946428571428571,
+   "V2b": 0.8090909090909091,
+   "diff": -0.014448051948051988,
+   "diff low": -0.1253494843487347,
+   "diff high": 0.0982142857142857
+  },
+  {
+   "seed": 43,
+   "metric": "AUROC mel vs nv",
+   "V1": 0.9657382729211087,
+   "V2b": 0.9376993321521058,
+   "diff": 0.02803894076900293,
+   "diff low": -0.000837905657693566,
+   "diff high": 0.058360340890320675
+  },
+  {
+   "seed": 44,
+   "metric": "balanced accuracy",
+   "V1": 0.8180975740677233,
+   "V2b": 0.7353622147627171,
+   "diff": 0.0827353593050062,
+   "diff low": 0.005488210408608308,
+   "diff high": 0.15057556454656382
+  },
+  {
+   "seed": 44,
+   "metric": "melanoma sensitivity",
+   "V1": 0.8303571428571429,
+   "V2b": 0.8272727272727273,
+   "diff": 0.003084415584415634,
+   "diff low": -0.10397432831061147,
+   "diff high": 0.115933861019983
+  },
+  {
+   "seed": 44,
+   "metric": "AUROC mel vs nv",
+   "V1": 0.9565964818763326,
+   "V2b": 0.9375766662123484,
+   "diff": 0.019019815663984252,
+   "diff low": -0.010358327230008364,
+   "diff high": 0.05092256420495262
+  }
+ ],
+ "per_seed_spread": {
+  "AUROC mel vs nv": {
+   "mean": 0.029313100766926097,
+   "std": 0.010985922539147042,
+   "min": 0.019019815663984252,
+   "max": 0.04088054586779111
+  },
+  "balanced accuracy": {
+   "mean": 0.08129428779317283,
+   "std": 0.019432678144731808,
+   "min": 0.06118118994376076,
+   "max": 0.09996631413075152
+  },
+  "melanoma sensitivity": {
+   "mean": 0.012662337662337672,
+   "std": 0.03296014282960997,
+   "min": -0.014448051948051988,
+   "max": 0.04935064935064937
+  }
+ },
+ "all_runs_seed42": [
+  {
+   "run": "a_frozen_noaug",
+   "metric": "balanced accuracy",
+   "V1": 0.7236315789753957,
+   "V2b": 0.6665459801771798,
+   "diff": 0.05708559879821584,
+   "diff low": -0.02266047771315528,
+   "diff high": 0.13795746053145944
+  },
+  {
+   "run": "a_frozen_noaug",
+   "metric": "melanoma sensitivity",
+   "V1": 0.6160714285714286,
+   "V2b": 0.38181818181818183,
+   "diff": 0.23425324675324677,
+   "diff low": 0.0832908163265306,
+   "diff high": 0.3701616955777411
+  },
+  {
+   "run": "a_frozen_noaug",
+   "metric": "AUROC mel vs nv",
+   "V1": 0.9323160980810234,
+   "V2b": 0.9094997955567671,
+   "diff": 0.02281630252425637,
+   "diff low": -0.014691769100193305,
+   "diff high": 0.060831139833031074
+  },
+  {
+   "run": "a_frozen_noaug",
+   "metric": "ECE (lower = better)",
+   "V1": 0.02751561592407591,
+   "V2b": 0.04656838752256775,
+   "diff": -0.01905277159849184,
+   "diff low": -0.03954302537687846,
+   "diff high": 0.011095020743258252
+  },
+  {
+   "run": "b_frozen_aug",
+   "metric": "balanced accuracy",
+   "V1": 0.7351806775314238,
+   "V2b": 0.6626306304148211,
+   "diff": 0.07255004711660273,
+   "diff low": -0.0016805632501097618,
+   "diff high": 0.15345693182058862
+  },
+  {
+   "run": "b_frozen_aug",
+   "metric": "melanoma sensitivity",
+   "V1": 0.625,
+   "V2b": 0.5909090909090909,
+   "diff": 0.03409090909090906,
+   "diff low": -0.11294040263816336,
+   "diff high": 0.1821240192876919
+  },
+  {
+   "run": "b_frozen_aug",
+   "metric": "AUROC mel vs nv",
+   "V1": 0.9309968017057569,
+   "V2b": 0.9089682431511517,
+   "diff": 0.022028558554605282,
+   "diff low": -0.01517707983086542,
+   "diff high": 0.06196713613398288
+  },
+  {
+   "run": "b_frozen_aug",
+   "metric": "ECE (lower = better)",
+   "V1": 0.03693489298701307,
+   "V2b": 0.034327291243731156,
+   "diff": 0.0026076017432819162,
+   "diff low": -0.02677768146660896,
+   "diff high": 0.025193756463469927
+  },
+  {
+   "run": "c_finetune_noaug",
+   "metric": "balanced accuracy",
+   "V1": 0.7956722248966386,
+   "V2b": 0.6918406317877556,
+   "diff": 0.10383159310888301,
+   "diff low": 0.02793273863338851,
+   "diff high": 0.18116961420999347
+  },
+  {
+   "run": "c_finetune_noaug",
+   "metric": "melanoma sensitivity",
+   "V1": 0.7410714285714286,
+   "V2b": 0.6818181818181818,
+   "diff": 0.059253246753246835,
+   "diff low": -0.0691552581845723,
+   "diff high": 0.19747949160525974
+  },
+  {
+   "run": "c_finetune_noaug",
+   "metric": "AUROC mel vs nv",
+   "V1": 0.9593550106609808,
+   "V2b": 0.9185089273545045,
+   "diff": 0.04084608330647632,
+   "diff low": 0.008046178391363564,
+   "diff high": 0.076189307346115
+  },
+  {
+   "run": "c_finetune_noaug",
+   "metric": "ECE (lower = better)",
+   "V1": 0.0755915969130869,
+   "V2b": 0.08450173410230691,
+   "diff": -0.008910137189220013,
+   "diff low": -0.03855088261703208,
+   "diff high": 0.02428633902392579
+  },
+  {
+   "run": "d_finetune_aug",
+   "metric": "balanced accuracy",
+   "V1": 0.8376073153924966,
+   "V2b": 0.7764261254487358,
+   "diff": 0.06118118994376076,
+   "diff low": -0.005190407504658916,
+   "diff high": 0.12559011237755646
+  },
+  {
+   "run": "d_finetune_aug",
+   "metric": "melanoma sensitivity",
+   "V1": 0.7857142857142857,
+   "V2b": 0.7363636363636363,
+   "diff": 0.04935064935064937,
+   "diff low": -0.07780010937927269,
+   "diff high": 0.17542902951009384
+  },
+  {
+   "run": "d_finetune_aug",
+   "metric": "AUROC mel vs nv",
+   "V1": 0.9704157782515992,
+   "V2b": 0.9295352323838081,
+   "diff": 0.04088054586779111,
+   "diff low": 0.01133126809971741,
+   "diff high": 0.07564563055287449
+  },
+  {
+   "run": "d_finetune_aug",
+   "metric": "ECE (lower = better)",
+   "V1": 0.07266138741258729,
+   "V2b": 0.08998846452357072,
+   "diff": -0.017327077110983427,
+   "diff low": -0.046875486440246604,
+   "diff high": 0.011255081853804406
+  }
+ ],
+ "per_class": {
+  "nv": {
+   "V1 test images": 670,
+   "V2b test images": 667,
+   "V1 test leaked %": 26.119402985074625,
+   "sens V1": 0.9009950248756219,
+   "sens V2b": 0.8165917041479261,
+   "\u0394 sens": 0.08440332072769574,
+   "\u0394 low": 0.047267543762004795,
+   "\u0394 high": 0.12224313114018998,
+   "spec V1": 0.9224572004028198,
+   "spec V2b": 0.9383838383838384
+  },
+  "mel": {
+   "V1 test images": 112,
+   "V2b test images": 110,
+   "V1 test leaked %": 75.0,
+   "sens V1": 0.8035714285714285,
+   "sens V2b": 0.7909090909090909,
+   "\u0394 sens": 0.012662337662337597,
+   "\u0394 low": -0.08563193991116676,
+   "\u0394 high": 0.11628885162708281,
+   "spec V1": 0.9400074990626172,
+   "spec V2b": 0.8635851183765503
+  },
+  "bkl": {
+   "V1 test images": 110,
+   "V2b test images": 109,
+   "V1 test leaked %": 62.727272727272734,
+   "sens V1": 0.8151515151515151,
+   "sens V2b": 0.7186544342507645,
+   "\u0394 sens": 0.0964970809007506,
+   "\u0394 low": -0.006343518843518808,
+   "\u0394 high": 0.1903864660114659,
+   "spec V1": 0.9640852974186308,
+   "spec V2b": 0.9496996996996997
+  },
+  "bcc": {
+   "V1 test images": 52,
+   "V2b test images": 53,
+   "V1 test leaked %": 53.84615384615385,
+   "sens V1": 0.8525641025641026,
+   "sens V2b": 0.7924528301886792,
+   "\u0394 sens": 0.06011127237542346,
+   "\u0394 low": -0.07308531746031742,
+   "\u0394 high": 0.19999999999999996,
+   "spec V1": 0.9863013698630136,
+   "spec V2b": 0.9872881355932203
+  },
+  "akiec": {
+   "V1 test images": 32,
+   "V2b test images": 33,
+   "V1 test leaked %": 40.625,
+   "sens V1": 0.6458333333333334,
+   "sens V2b": 0.3737373737373737,
+   "\u0394 sens": 0.27209595959595967,
+   "\u0394 low": 0.04719907407407402,
+   "\u0394 high": 0.47156754032258036,
+   "spec V1": 0.9972480220158239,
+   "spec V2b": 0.9955048409405256
+  },
+  "vasc": {
+   "V1 test images": 14,
+   "V2b test images": 14,
+   "V1 test leaked %": 50.0,
+   "sens V1": 0.9047619047619048,
+   "sens V2b": 0.9523809523809524,
+   "\u0394 sens": -0.04761904761904767,
+   "\u0394 low": -0.19047619047619035,
+   "\u0394 high": 0.10992063492063481,
+   "spec V1": 0.9986491050320838,
+   "spec V2b": 0.996609020006782
+  },
+  "df": {
+   "V1 test images": 11,
+   "V2b test images": 11,
+   "V1 test leaked %": 81.81818181818183,
+   "sens V1": 0.8484848484848485,
+   "sens V2b": 0.7575757575757575,
+   "\u0394 sens": 0.09090909090909105,
+   "\u0394 low": -0.1515151515151515,
+   "\u0394 high": 0.3090909090909091,
+   "spec V1": 0.9973063973063973,
+   "spec V2b": 0.9945909398242055
+  }
+ },
+ "corr_leak_vs_sens_gain": -0.275949241370175,
+ "leaked_vs_not_bal_acc": {
+  "leaked": 0.8678297272086092,
+  "not_leaked": 0.7458952567424967,
+  "diff_ci": [
+   0.032587907052806404,
+   0.21200995253983262
+  ]
+ },
+ "paired_common_images": [
+  {
+   "group": "leaked in V1",
+   "seed": 42,
+   "images": 42,
+   "V1 model accuracy": 0.8571428571428571,
+   "V2b model accuracy": 0.7142857142857143,
+   "only V1 correct": 7,
+   "only V2b correct": 1,
+   "McNemar exact p": 0.0703125
+  },
+  {
+   "group": "leaked in V1",
+   "seed": 43,
+   "images": 42,
+   "V1 model accuracy": 0.7857142857142857,
+   "V2b model accuracy": 0.5952380952380952,
+   "only V1 correct": 10,
+   "only V2b correct": 2,
+   "McNemar exact p": 0.03857421875
+  },
+  {
+   "group": "leaked in V1",
+   "seed": 44,
+   "images": 42,
+   "V1 model accuracy": 0.8333333333333334,
+   "V2b model accuracy": 0.6190476190476191,
+   "only V1 correct": 9,
+   "only V2b correct": 0,
+   "McNemar exact p": 0.00390625
+  },
+  {
+   "group": "not leaked in V1",
+   "seed": 42,
+   "images": 49,
+   "V1 model accuracy": 0.8367346938775511,
+   "V2b model accuracy": 0.7755102040816326,
+   "only V1 correct": 4,
+   "only V2b correct": 1,
+   "McNemar exact p": 0.375
+  },
+  {
+   "group": "not leaked in V1",
+   "seed": 43,
+   "images": 49,
+   "V1 model accuracy": 0.7755102040816326,
+   "V2b model accuracy": 0.7755102040816326,
+   "only V1 correct": 3,
+   "only V2b correct": 3,
+   "McNemar exact p": 1.0
+  },
+  {
+   "group": "not leaked in V1",
+   "seed": 44,
+   "images": 49,
+   "V1 model accuracy": 0.7959183673469388,
+   "V2b model accuracy": 0.7551020408163265,
+   "only V1 correct": 3,
+   "only V2b correct": 1,
+   "McNemar exact p": 0.625
+  }
+ ],
+ "training": [
+  {
+   "run": "a_frozen_noaug",
+   "seed": 42,
+   "split": "V1 image-level",
+   "best epoch": 19,
+   "epochs run": 34,
+   "val bal_acc": 0.6862609299834936,
+   "test bal_acc": 0.7236315789753957
+  },
+  {
+   "run": "a_frozen_noaug",
+   "seed": 42,
+   "split": "V2b lesion-level",
+   "best epoch": 9,
+   "epochs run": 24,
+   "val bal_acc": 0.6408762818657969,
+   "test bal_acc": 0.6665459801771798
+  },
+  {
+   "run": "b_frozen_aug",
+   "seed": 42,
+   "split": "V1 image-level",
+   "best epoch": 19,
+   "epochs run": 34,
+   "val bal_acc": 0.6695363282281631,
+   "test bal_acc": 0.7351806775314238
+  },
+  {
+   "run": "b_frozen_aug",
+   "seed": 42,
+   "split": "V2b lesion-level",
+   "best epoch": 11,
+   "epochs run": 26,
+   "val bal_acc": 0.6150192260775486,
+   "test bal_acc": 0.6626306304148211
+  },
+  {
+   "run": "c_finetune_noaug",
+   "seed": 42,
+   "split": "V1 image-level",
+   "best epoch": 8,
+   "epochs run": 23,
+   "val bal_acc": 0.7990985649457994,
+   "test bal_acc": 0.7956722248966386
+  },
+  {
+   "run": "c_finetune_noaug",
+   "seed": 42,
+   "split": "V2b lesion-level",
+   "best epoch": 3,
+   "epochs run": 18,
+   "val bal_acc": 0.7165389683492567,
+   "test bal_acc": 0.6918406317877556
+  },
+  {
+   "run": "d_finetune_aug",
+   "seed": 42,
+   "split": "V1 image-level",
+   "best epoch": 24,
+   "epochs run": 39,
+   "val bal_acc": 0.8252688922574787,
+   "test bal_acc": 0.8376073153924966
+  },
+  {
+   "run": "d_finetune_aug",
+   "seed": 42,
+   "split": "V2b lesion-level",
+   "best epoch": 8,
+   "epochs run": 23,
+   "val bal_acc": 0.7382610836083968,
+   "test bal_acc": 0.7764261254487358
+  },
+  {
+   "run": "d_finetune_aug",
+   "seed": 43,
+   "split": "V1 image-level",
+   "best epoch": 20,
+   "epochs run": 35,
+   "val bal_acc": 0.8258832558656967,
+   "test bal_acc": 0.8177360352866749
+  },
+  {
+   "run": "d_finetune_aug",
+   "seed": 43,
+   "split": "V2b lesion-level",
+   "best epoch": 10,
+   "epochs run": 25,
+   "val bal_acc": 0.7751651199390386,
+   "test bal_acc": 0.7177697211559234
+  },
+  {
+   "run": "d_finetune_aug",
+   "seed": 44,
+   "split": "V1 image-level",
+   "best epoch": 25,
+   "epochs run": 40,
+   "val bal_acc": 0.8138003743798299,
+   "test bal_acc": 0.8180975740677233
+  },
+  {
+   "run": "d_finetune_aug",
+   "seed": 44,
+   "split": "V2b lesion-level",
+   "best epoch": 8,
+   "epochs run": 23,
+   "val bal_acc": 0.7607675335804431,
+   "test bal_acc": 0.7353622147627171
+  }
+ ]
+}
