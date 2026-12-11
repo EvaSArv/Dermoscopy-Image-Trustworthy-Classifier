@@ -1,0 +1,30 @@
+{
+  "run": "d_finetune_aug",
+  "version": "v1_image_level",
+  "seed": 42,
+  "T": 2.056184926284305,
+  "val_nll_before": 0.5000072647418662,
+  "val_nll_after": 0.3765553282769518,
+  "fit": {
+    "objective": "unweighted NLL of softmax(logits_val / T)",
+    "split": "val",
+    "method": "scipy.optimize.minimize_scalar, bounded",
+    "bounds": [
+      0.05,
+      20
+    ]
+  },
+  "test_optimal_T_reference_only": 2.079804398382101,
+  "robustness_seeds": {
+    "43": {
+      "T": 1.9375699688033443,
+      "val_nll_before": 0.4852883807542477,
+      "val_nll_after": 0.3804388310880448
+    },
+    "44": {
+      "T": 1.8656261520112472,
+      "val_nll_before": 0.4483136171275057,
+      "val_nll_after": 0.3647727306081036
+    }
+  }
+}
