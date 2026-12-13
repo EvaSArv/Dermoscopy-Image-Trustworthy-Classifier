@@ -1,0 +1,9 @@
+true class,name,images,referred,kept,kept but wrong,"wrong, no referral",referred %
+nv,Nevus,667,276,391,10,103,0.41379310344827586
+mel,Melanoma,110,82,28,5,29,0.7454545454545455
+bkl,Benign keratosis,109,58,51,2,24,0.5321100917431193
+bcc,Basal cell carcinoma,53,19,34,1,10,0.3584905660377358
+akiec,Actinic keratosis,33,19,14,5,19,0.5757575757575758
+vasc,Vascular,14,2,12,0,1,0.14285714285714285
+df,Dermatofibroma,11,4,7,0,1,0.36363636363636365
+total,,997,460,537,23,187,0.46138415245737213
