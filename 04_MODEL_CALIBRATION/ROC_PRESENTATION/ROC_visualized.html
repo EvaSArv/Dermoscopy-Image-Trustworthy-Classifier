@@ -115,7 +115,7 @@ ul.interp li { margin: 4px 0; }
             <label><input type="radio" name="rz" value="zoom"><span>zoom FPR 0–0.2</span></label>
           </div>
         </div>
-        <svg id="roc" class="plot" viewBox="0 0 460 470" role="img" aria-label="One-vs-rest ROC curve of the selected class"></svg>
+        <svg id="roc" class="plot" viewBox="0 0 460 486" role="img" aria-label="One-vs-rest ROC curve of the selected class"></svg>
       </div>
       <div>
         <div class="panel-head">
@@ -159,6 +159,8 @@ ul.interp li { margin: 4px 0; }
       <div>
         <h3>Current thresholds (black dots), test</h3>
         <table class="df" id="tthr" width="100%"></table>
+        <h3>Class names / Ονομασίες κλάσεων</h3>
+        <table class="df" id="tnames" width="100%"></table>
       </div>
     </div>
   </section>
@@ -278,12 +280,14 @@ function legend(svg, x, y, w, rows, mono = false, title = null) {
 }
 
 // ---------- 1.2 ROC panel ----------
-const RM = { l: 52, t: 46, size: 380 };
+const RM = { l: 52, t: 62, size: 380 };
+const EL = { nv: "Μελανοκυτταρικός σπίλος", mel: "Μελάνωμα", bkl: "Καλοήθεις κερατωσικές βλάβες", bcc: "Βασικοκυτταρικό καρκίνωμα", akiec: "Ακτινική κεράτωση / ενδοεπιδερμικό καρκίνωμα", vasc: "Αγγειακές βλάβες", df: "Δερματοΐνωμα" };
 function drawRoc() {
   const c = cur(), svg = $("roc"); svg.innerHTML = "";
   const xmax = state.rz === "zoom" ? 0.2 : 1;
   txt(svg, RM.l + RM.size / 2, 16, `${c.name} (${c.key}) — AUROC ${c.auc.toFixed(3)}`, { "text-anchor": "middle", class: "ttl" });
-  txt(svg, RM.l + RM.size / 2, 33, `test: ${c.pos.length} positives / ${c.neg.length} negatives`, { "text-anchor": "middle", class: "ttl" });
+  txt(svg, RM.l + RM.size / 2, 33, EL[c.key] || "", { "text-anchor": "middle", class: "ttl" });
+  txt(svg, RM.l + RM.size / 2, 50, `test: ${c.pos.length} positives / ${c.neg.length} negatives`, { "text-anchor": "middle", class: "ttl" });
   const { X, Y } = rocAxes(svg, RM, RM.size, xmax);
   const cp = clip(svg, "rc", RM, RM.size);
   el("line", { x1: X(0), y1: Y(0), x2: X(xmax), y2: Y(xmax), stroke: "var(--random)", "stroke-dasharray": "5 4", "clip-path": cp }, svg);
@@ -379,7 +383,7 @@ function drawStats() {
 const OM = { l: 52, t: 30, size: 420 };
 function drawOverview() {
   const svg = $("ov"); svg.innerHTML = "";
-  txt(svg, OM.l + OM.size / 2, 18, "One-vs-rest ROC, all classes (test, seed 42)", { "text-anchor": "middle", class: "ttl" });
+  txt(svg, OM.l + OM.size / 2, 18, "One-vs-rest ROC, all classes (test)", { "text-anchor": "middle", class: "ttl" });
   const { X, Y } = rocAxes(svg, OM, OM.size, 1);
   el("line", { x1: X(0), y1: Y(0), x2: X(1), y2: Y(1), stroke: "var(--random)", "stroke-dasharray": "5 4" }, svg);
   C.forEach((c, k) => el("path", { d: rocPath(c.pts, X, Y), fill: "none", stroke: c.color, "stroke-width": k === state.sel ? 3 : 1.8, opacity: k === state.sel ? 1 : .85 }, svg));
@@ -401,9 +405,9 @@ function drawThrTable() {
   const rows = C.map((c, k) => {
     const s = statsAt(c, state.thr[k]), a = argStats(c);
     return `<tr class="click${k === state.sel ? " sel" : ""}" data-k="${k}"><th><span style="color:${c.color}">■</span> ${c.key}</th>
-      <td>${fmtT(state.thr[k])}</td><td>${s.tpr.toFixed(3)}</td><td>${s.fpr.toFixed(4)}</td><td>${f(s.prec, 3)}</td><td>${s.tp} / ${s.fp}</td><td>${sgn(s.tpr - a.tpr, 0, 1)}</td></tr>`;
+      <td>${fmtT(state.thr[k])}</td><td>${s.tpr.toFixed(3)}</td><td>${s.fpr.toFixed(4)}</td><td>${f(s.prec, 3)}</td><td>${s.tp} / ${s.fp}</td><td></td></tr>`;
   }).join("");
-  $("tthr").innerHTML = `<thead><tr><th></th><th>threshold</th><th>TPR</th><th>FPR</th><th>precision</th><th>TP / FP</th><th>Δ TPR vs. argmax</th></tr></thead><tbody>${rows}</tbody>`;
+  $("tthr").innerHTML = `<thead><tr><th></th><th>threshold</th><th>TPR</th><th>FPR</th><th>precision</th><th>TP / FP</th><th></th></tr></thead><tbody>${rows}</tbody>`;
   $("tthr").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => select(+tr.dataset.k));
 }
 function drawT14() {
@@ -426,7 +430,7 @@ function drawT14() {
 }
 
 function drawTabs() {
-  $("tabs").innerHTML = C.map((c, k) => `<button class="tab${state.thr[k] !== c.defT ? " changed" : ""}" role="tab" aria-selected="${k === state.sel}" data-k="${k}" title="${c.name}"><span style="color:${c.color}">■</span> ${c.key}<small>n+ = ${c.pos.length}</small><span class="dot" aria-hidden="true"></span></button>`).join("");
+  $("tabs").innerHTML = C.map((c, k) => `<button class="tab${state.thr[k] !== c.defT ? " changed" : ""}" role="tab" aria-selected="${k === state.sel}" data-k="${k}" title="${c.name} / ${EL[c.key] || ""}"><span style="color:${c.color}">■</span> ${c.key}<small>n+ = ${c.pos.length}</small><span class="dot" aria-hidden="true"></span></button>`).join("");
   $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => select(+b.dataset.k));
 }
 function syncSlider() {
@@ -472,6 +476,7 @@ function setThr(t) { state.thr[state.sel] = Math.min(1, Math.max(0, t)); render(
 $("slider").addEventListener("input", e => setThr(fromU(+e.target.value / 1000)));
 $("reset").onclick = () => setThr(cur().defT);
 $("resetAll").onclick = () => { state.thr = C.map(c => c.defT); render(); };
+$("tnames").innerHTML = `<thead><tr><th style="text-align:left">code</th><th style="text-align:left">English</th><th style="text-align:left">Ελληνικά</th></tr></thead><tbody>${C.map(c => `<tr><th><span style="color:${c.color}">■</span> ${c.key}</th><td class="txt" style="white-space:normal">${c.name}</td><td class="txt" style="white-space:normal">${EL[c.key] || ""}</td></tr>`).join("")}</tbody>`;
 $("youden").onclick = () => setThr(cur().youdenT);
 for (const name of ["xs", "ys", "rz"]) document.querySelectorAll(`input[name=${name}]`).forEach(r => r.onchange = () => { state[name] = r.value; render(); });
 render();
