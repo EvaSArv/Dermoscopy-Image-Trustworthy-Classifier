@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ROC visualized: per-class thresholds (notebook 04, section 1)</title>
+<title>ROC and precision-recall visualized: per-class thresholds (notebook 04, section 1)</title>
 <style>
 /* Colours follow calibration_analysis.ipynb (cell 4 plot style, cells 20 and 22) */
 :root {
@@ -94,13 +94,35 @@ table { border-collapse: collapse; }
 @media (max-width: 920px) { .ov { grid-template-columns: 1fr; } }
 ul.interp { margin: 6px 0 0; padding-left: 20px; }
 ul.interp li { margin: 4px 0; }
+/* pages + navbar */
+.nav { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; margin: 8px -20px 0; padding: 8px 20px; background: var(--page); border-bottom: 1px solid var(--border); }
+.nav a { color: var(--text); text-decoration: none; background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; }
+.nav a:hover { border-color: var(--axis); }
+.nav a[aria-current="page"] { background: var(--sel-bg); border-color: var(--test); font-weight: 700; }
+.nav a small { color: var(--muted); font-weight: 400; }
+.page { display: none; }
+.page.active { display: block; }
+.explain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+@media (max-width: 920px) { .explain { grid-template-columns: 1fr; } }
+.explain p, .explain li { max-width: 760px; }
+.explain ol, .explain ul { margin: 4px 0; padding-left: 22px; }
+.explain li { margin: 3px 0; }
+.explain p { margin: 6px 0; }
+.tiles.t4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #tip { position: fixed; pointer-events: none; z-index: 10; display: none; background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.15); white-space: nowrap; }
 </style>
 </head>
 <body>
 <main>
-  <h1>HAM10000 — calibration (EfficientNet-B0) ROC / AUROC</h1>
+  <h1>HAM10000 — calibration (EfficientNet-B0) ROC / AUROC + precision-recall</h1>
+  <nav class="nav" aria-label="Sections">
+    <a href="#roc-page" data-page="roc">1.2 ROC and threshold</a>
+    <a href="#all-page" data-page="all">1.3 All curves together</a>
+    <a href="#pr-page" data-page="pr">1.6–1.8 Precision-recall</a>
+    <a href="#auroc-page" data-page="auroc">1.4 AUROC per class</a>
+  </nav>
   <!-- 1.2 -->
+  <div class="page" id="page-roc">
   <section class="card">
     <div class="toolbar">
       <div class="tabs" id="tabs" role="tablist" aria-label="Class"></div>
@@ -150,8 +172,10 @@ ul.interp li { margin: 4px 0; }
       </div>
     </div>
   </section>
+  </div>
 
   <!-- 1.3 -->
+  <div class="page" id="page-all">
   <section class="card">
     <h2>1.3 All 7 test curves on one plot</h2>
     <div class="ov">
@@ -164,12 +188,45 @@ ul.interp li { margin: 4px 0; }
       </div>
     </div>
   </section>
+  </div>
+
+  <!-- 1.6 - 1.8 precision-recall -->
+  <div class="page" id="page-pr">
+  <section class="card">
+    <div class="toolbar">
+      <div class="tabs" id="tabsPR" role="tablist" aria-label="Class"></div>
+      <button id="resetPR"><b>Reset class</b></button>
+      <button id="resetAllPR">Reset all classes</button>
+    </div>
+    <div class="grid2">
+      <svg id="pr" class="plot" viewBox="0 0 460 486" role="img" aria-label="One-vs-rest precision-recall curve of the selected class"></svg>
+      <svg id="prov" class="plot" viewBox="0 0 520 486" role="img" aria-label="All seven one-vs-rest precision-recall curves"></svg>
+    </div>
+    <div class="thr-row">
+      <label for="sliderPR" style="color:var(--muted)">Threshold on <code id="thrNamePR">P[:, k]</code></label>
+      <input type="range" id="sliderPR" min="0" max="1000" step="1">
+      <span class="thr-val" id="thrValPR"></span>
+    </div>
+    <div class="box" style="margin-top:10px">
+      <h3 style="margin-bottom:6px">At the black dot <span style="font-weight:400;color:var(--muted);font-size:12.5px">(change vs. the red argmax point)</span></h3>
+      <div class="tiles t4" id="tilesPR"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>AP per class, with 95% ranges</h2>
+    <p class="lead"><code>called</code> = how many test images the argmax calls class k; <code>right</code> = how many of those really are k (precision = right / called). 95% range: the same lesion bootstrap as 1.4.</p>
+    <table class="df" id="tap" width="100%"></table>
+  </section>
+  </div>
 
   <!-- 1.4 -->
+  <div class="page" id="page-auroc">
   <section class="card">
     <h2>1.4 AUROC per class, with 95% ranges</h2>
     <table class="df" id="t14" width="100%"></table>
   </section>
+  </div>
 </main>
 <div id="tip"></div>
 
@@ -219,6 +276,7 @@ const C = DATA.classes.map((c, k) => {
   return { ...c, k, ...te, val: va, color: TAB10[k], defT: te.pts[best].t, youdenT: te.pts[yi].t };
 });
 const TBL = Object.fromEntries(DATA.auroc_tbl.map(r => [r.class, r]));
+const AP_TBL = [{"class":"nv","name":"Nevus","n_pos":667,"chance":0.669007,"ap":0.97623,"ci_low":0.966051,"ci_high":0.984645,"auroc":0.953373,"called":592,"right":564,"prec":0.952703,"rec":0.845577,"ap_val":0.970035},{"class":"mel","name":"Melanoma","n_pos":110,"chance":0.110331,"ap":0.619207,"ci_low":0.499776,"ci_high":0.717417,"auroc":0.913795,"called":165,"right":81,"prec":0.490909,"rec":0.736364,"ap_val":0.587745},{"class":"bkl","name":"Benign keratosis","n_pos":109,"chance":0.109328,"ap":0.763284,"ci_low":0.653673,"ci_high":0.865282,"auroc":0.963509,"called":131,"right":85,"prec":0.648855,"rec":0.779817,"ap_val":0.773095},{"class":"bcc","name":"Basal cell carcinoma","n_pos":53,"chance":0.053159,"ap":0.882821,"ci_low":0.778798,"ci_high":0.952687,"auroc":0.990606,"called":56,"right":43,"prec":0.767857,"rec":0.811321,"ap_val":0.708206},{"class":"akiec","name":"Actinic keratosis","n_pos":33,"chance":0.033099,"ap":0.648238,"ci_low":0.47061,"ci_high":0.811351,"auroc":0.947001,"called":18,"right":14,"prec":0.777778,"rec":0.424242,"ap_val":0.626905},{"class":"vasc","name":"Vascular","n_pos":14,"chance":0.014042,"ap":0.938278,"ci_low":0.742474,"ci_high":1.0,"auroc":0.997093,"called":17,"right":13,"prec":0.764706,"rec":0.928571,"ap_val":1.0},{"class":"df","name":"Dermatofibroma","n_pos":11,"chance":0.011033,"ap":0.873202,"ci_low":0.666667,"ci_high":1.0,"auroc":0.997972,"called":18,"right":10,"prec":0.555556,"rec":0.909091,"ap_val":0.761137},{"class":"macro","name":"Macro (mean of 7)","n_pos":null,"chance":null,"ap":0.814466,"ci_low":0.760216,"ci_high":0.861971,"auroc":0.966193,"called":null,"right":null,"prec":null,"rec":null,"ap_val":0.775304}];
 
 function statsAt(c, t) {
   const tp = c.pos.length - lowerBound(c.pos, t), fp = c.neg.length - lowerBound(c.neg, t);
@@ -243,7 +301,7 @@ const hideTip = () => tip.style.display = "none";
 function svgPoint(svg, ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 
 // ---------- shared ROC axes (notebook style: grid, left+bottom spines, equal aspect) ----------
-function rocAxes(svg, m, size, xmax, xlabel = true, ylabel = true) {
+function rocAxes(svg, m, size, xmax, xlabel = "FPR (1 − specificity)", ylabel = "TPR (sensitivity)") {
   const X = f => m.l + Math.min(f, xmax) / xmax * size, Y = t => m.t + size - t * size;
   for (let i = 0; i <= 5; i++) {
     const v = i / 5, fx = xmax * i / 5;
@@ -256,8 +314,8 @@ function rocAxes(svg, m, size, xmax, xlabel = true, ylabel = true) {
   }
   el("line", { x1: m.l, x2: m.l + size, y1: m.t + size, y2: m.t + size, stroke: "var(--axis)" }, svg);
   el("line", { x1: m.l, x2: m.l, y1: m.t, y2: m.t + size, stroke: "var(--axis)" }, svg);
-  if (xlabel) txt(svg, m.l + size / 2, m.t + size + 34, "FPR (1 − specificity)", { "text-anchor": "middle", style: "font-size:12px" });
-  if (ylabel) txt(svg, 14, m.t + size / 2, "TPR (sensitivity)", { "text-anchor": "middle", transform: `rotate(-90 14 ${m.t + size / 2})`, style: "font-size:12px" });
+  if (xlabel) txt(svg, m.l + size / 2, m.t + size + 34, xlabel, { "text-anchor": "middle", style: "font-size:12px" });
+  if (ylabel) txt(svg, 14, m.t + size / 2, ylabel, { "text-anchor": "middle", transform: `rotate(-90 14 ${m.t + size / 2})`, style: "font-size:12px" });
   return { X, Y };
 }
 const rocPath = (pts, X, Y) => pts.map((p, i) => (i ? "L" : "M") + X(p.fpr).toFixed(1) + "," + Y(p.tpr).toFixed(1)).join("") + `L${X(1)},${Y(1)}`;
@@ -429,17 +487,20 @@ function drawT14() {
   $("t14").querySelectorAll("tbody tr[data-k]").forEach(tr => tr.onclick = () => select(+tr.dataset.k));
 }
 
-function drawTabs() {
-  $("tabs").innerHTML = C.map((c, k) => `<button class="tab${state.thr[k] !== c.defT ? " changed" : ""}" role="tab" aria-selected="${k === state.sel}" data-k="${k}" title="${c.name} / ${EL[c.key] || ""}"><span style="color:${c.color}">■</span> ${c.key}<small>n+ = ${c.pos.length}</small><span class="dot" aria-hidden="true"></span></button>`).join("");
-  $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => select(+b.dataset.k));
+function drawTabs() { for (const id of ["tabs", "tabsPR"]) drawTabsIn(id); }
+function drawTabsIn(id) {
+  $(id).innerHTML = C.map((c, k) => `<button class="tab${state.thr[k] !== c.defT ? " changed" : ""}" role="tab" aria-selected="${k === state.sel}" data-k="${k}" title="${c.name} / ${EL[c.key] || ""}"><span style="color:${c.color}">■</span> ${c.key}<small>n+ = ${c.pos.length}</small><span class="dot" aria-hidden="true"></span></button>`).join("");
+  $(id).querySelectorAll(".tab").forEach(b => b.onclick = () => select(+b.dataset.k));
 }
 function syncSlider() {
   const t = state.thr[state.sel];
-  $("slider").value = Math.round(toU(t) * 1000);
-  $("thrVal").textContent = "t = " + fmtT(t);
-  $("thrName").textContent = `P[:, ${cur().key}]`;
+  for (const x of ["", "PR"]) {
+    $("slider" + x).value = Math.round(toU(t) * 1000);
+    $("thrVal" + x).textContent = "t = " + fmtT(t);
+    $("thrName" + x).textContent = `P[:, ${cur().key}]`;
+  }
 }
-function render() { drawT11(); drawTabs(); drawRoc(); drawHist(); drawStats(); drawOverview(); drawThrTable(); drawT14(); syncSlider(); }
+function render() { drawT11(); drawTabs(); drawRoc(); drawHist(); drawStats(); drawOverview(); drawThrTable(); drawT14(); drawPR(); drawPROverview(); drawPRStats(); drawTAP(); syncSlider(); }
 function select(k) { state.sel = k; render(); }
 function setThr(t) { state.thr[state.sel] = Math.min(1, Math.max(0, t)); render(); }
 
@@ -473,12 +534,141 @@ function setThr(t) { state.thr[state.sel] = Math.min(1, Math.max(0, t)); render(
   const end = () => drag = false;
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end); svg.addEventListener("pointerleave", hideTip);
 })();
-$("slider").addEventListener("input", e => setThr(fromU(+e.target.value / 1000)));
+for (const id of ["slider", "sliderPR"]) $(id).addEventListener("input", e => setThr(fromU(+e.target.value / 1000)));
+$("resetPR").onclick = () => setThr(cur().defT);
+$("resetAllPR").onclick = () => { state.thr = C.map(c => c.defT); render(); };
 $("reset").onclick = () => setThr(cur().defT);
 $("resetAll").onclick = () => { state.thr = C.map(c => c.defT); render(); };
 $("tnames").innerHTML = `<thead><tr><th style="text-align:left">code</th><th style="text-align:left">English</th><th style="text-align:left">Ελληνικά</th></tr></thead><tbody>${C.map(c => `<tr><th><span style="color:${c.color}">■</span> ${c.key}</th><td class="txt" style="white-space:normal">${c.name}</td><td class="txt" style="white-space:normal">${EL[c.key] || ""}</td></tr>`).join("")}</tbody>`;
 $("youden").onclick = () => setThr(cur().youdenT);
 for (const name of ["xs", "ys", "rz"]) document.querySelectorAll(`input[name=${name}]`).forEach(r => r.onchange = () => { state[name] = r.value; render(); });
+// ---------- precision-recall (1.6 - 1.8) ----------
+// one point per threshold of the ROC; AP as in sklearn: sum of (R_n - R_{n-1}) * P_n
+function prOf(b) {
+  const np = b.pos.length, nn = b.neg.length, pts = [];
+  for (let i = 1; i < b.pts.length; i++) {
+    const p = b.pts[i], tp = Math.round(p.tpr * np), fp = Math.round(p.fpr * nn);
+    pts.push({ t: p.t, rec: tp / np, prec: tp / (tp + fp), tp, fp });
+  }
+  let ap = 0, r0 = 0;
+  for (const p of pts) { ap += (p.rec - r0) * p.prec; r0 = p.rec; }
+  return { pts, ap, chance: np / (np + nn) };
+}
+C.forEach(c => { c.pr = prOf(c); c.val.pr = prOf(c.val); });
+const APT = Object.fromEntries(AP_TBL.map(r => [r.class, r]));
+// step line: precision P_n holds for recall in (R_{n-1}, R_n]
+function prPath(pr, X, Y) {
+  const p = pr.pts; let d = `M${X(0).toFixed(1)},${Y(p[0].prec).toFixed(1)}`;
+  for (let i = 0; i < p.length; i++) {
+    d += `L${X(p[i].rec).toFixed(1)},${Y(p[i].prec).toFixed(1)}`;
+    if (i + 1 < p.length) d += `L${X(p[i].rec).toFixed(1)},${Y(p[i + 1].prec).toFixed(1)}`;
+  }
+  return d;
+}
+const PRL = ["recall (= TPR, sensitivity)", "precision (share of calls right)"];
+function drawPR() {
+  const c = cur(), svg = $("pr"); svg.innerHTML = "";
+  txt(svg, RM.l + RM.size / 2, 16, `${c.name} (${c.key}) — AP ${c.pr.ap.toFixed(3)} (chance ${c.pr.chance.toFixed(3)})`, { "text-anchor": "middle", class: "ttl" });
+  txt(svg, RM.l + RM.size / 2, 33, EL[c.key] || "", { "text-anchor": "middle", class: "ttl" });
+  txt(svg, RM.l + RM.size / 2, 50, `AUROC ${c.auc.toFixed(3)} · test: ${c.pos.length} positives / ${c.neg.length} negatives`, { "text-anchor": "middle", class: "ttl" });
+  const { X, Y } = rocAxes(svg, RM, RM.size, 1, ...PRL);
+  // shaded areas: under the test step curve (= AP exactly, same rectangles as prOf) and under the chance line
+  const last = c.pr.pts[c.pr.pts.length - 1];
+  el("rect", { x: X(0), y: Y(c.pr.chance), width: X(1) - X(0), height: Y(0) - Y(c.pr.chance), fill: "var(--random)", "fill-opacity": .22 }, svg);
+  el("path", { d: prPath(c.pr, X, Y) + `L${X(last.rec).toFixed(1)},${Y(0).toFixed(1)}L${X(0).toFixed(1)},${Y(0).toFixed(1)}Z`, fill: "var(--test)", "fill-opacity": .14, stroke: "none" }, svg);
+  el("line", { x1: X(0), x2: X(1), y1: Y(c.pr.chance), y2: Y(c.pr.chance), stroke: "var(--random)", "stroke-dasharray": "5 4" }, svg);
+  el("path", { d: prPath(c.val.pr, X, Y), fill: "none", stroke: "var(--val)", "stroke-width": 1.3, opacity: .8 }, svg);
+  el("path", { d: prPath(c.pr, X, Y), fill: "none", stroke: "var(--test)", "stroke-width": 2.2, "stroke-linejoin": "round" }, svg);
+  const s = statsAt(c, state.thr[state.sel]), a = argStats(c);
+  el("circle", { cx: X(a.tpr), cy: Y(a.prec), r: 6.5, fill: "var(--argmax)", stroke: "#fff", "stroke-width": 1.4 }, svg);
+  if (Number.isFinite(s.prec)) {
+    el("line", { x1: X(s.tpr), x2: X(s.tpr), y1: Y(s.prec), y2: RM.t + RM.size, stroke: "var(--thr)", "stroke-dasharray": "2 3", opacity: .45 }, svg);
+    el("line", { x1: RM.l, x2: X(s.tpr), y1: Y(s.prec), y2: Y(s.prec), stroke: "var(--thr)", "stroke-dasharray": "2 3", opacity: .45 }, svg);
+    el("circle", { cx: X(s.tpr), cy: Y(s.prec), r: 4.5, fill: "var(--thr)", stroke: "#fff", "stroke-width": 1.4 }, svg);
+  }
+  legend(svg, RM.l + 6, RM.t + RM.size - 134, 262, [
+    { kind: "line", color: "rgba(31,78,121,.25)", w: 9, label: `shaded blue: area under curve = AP ${c.pr.ap.toFixed(3)}` },
+    { kind: "line", color: "rgba(163,162,158,.45)", w: 9, label: `shaded grey: chance area = ${c.pr.chance.toFixed(3)}` },
+    { kind: "line", color: "var(--random)", dash: "5 4", w: 1.3, label: `chance (${c.key} share of test, ${c.pr.chance.toFixed(3)})` },
+    { kind: "line", color: "var(--val)", w: 1.3, label: `val  (AP ${c.val.pr.ap.toFixed(3)})` },
+    { kind: "line", color: "var(--test)", w: 2.2, label: `test (AP ${c.pr.ap.toFixed(3)})` },
+    { kind: "dot", color: "var(--argmax)", label: `argmax: ${a.tp} right of ${a.tp + a.fp} calls` },
+    { kind: "dot", color: "var(--thr)", label: `threshold ${fmtT(state.thr[state.sel])}: ${s.tp} right of ${s.tp + s.fp} calls` },
+  ]);
+  svg._m = { X, Y };
+}
+function drawPROverview() {
+  const svg = $("prov"); svg.innerHTML = "";
+  const M = { l: 52, t: 30, size: 420 };
+  txt(svg, M.l + M.size / 2, 18, "One-vs-rest precision-recall, all classes (test)", { "text-anchor": "middle", class: "ttl" });
+  const { X, Y } = rocAxes(svg, M, M.size, 1, ...PRL);
+  const cs = cur();
+  el("line", { x1: X(0), x2: X(1), y1: Y(cs.pr.chance), y2: Y(cs.pr.chance), stroke: cs.color, "stroke-dasharray": "5 4", opacity: .8 }, svg);
+  C.forEach((c, k) => { if (k !== state.sel) el("path", { d: prPath(c.pr, X, Y), fill: "none", stroke: c.color, "stroke-width": 1.6, opacity: .7 }, svg); });
+  el("path", { d: prPath(cs.pr, X, Y), fill: "none", stroke: cs.color, "stroke-width": 3 }, svg);
+  C.forEach((c, k) => { const s = statsAt(c, state.thr[k]); if (Number.isFinite(s.prec)) el("circle", { cx: X(s.tpr), cy: Y(s.prec), r: k === state.sel ? 6 : 4.5, fill: c.color, stroke: "#191919", "stroke-width": 1.4 }, svg); });
+  legend(svg, M.l + 6, M.t + M.size - 172, 250, [
+    { kind: "line", color: cs.color, dash: "5 4", w: 1.3, label: `chance of ${cs.key} (${cs.pr.chance.toFixed(3)})` },
+    ...C.map((c, k) => ({ kind: "line", color: c.color, w: 2.4, label: `${c.key.padEnd(6)} ${c.pr.ap.toFixed(3)}  ${c.pr.chance.toFixed(3)}`, onclick: () => select(k) })),
+  ], true, "class   AP     chance");
+}
+function drawPRStats() {
+  const c = cur(), s = statsAt(c, state.thr[state.sel]), a = argStats(c);
+  const tiles = [
+    ["Precision", pct(s.prec), sgn(s.prec - a.prec, 0, 1), `${s.tp} of ${s.tp + s.fp} calls right`],
+    ["Recall (= TPR)", pct(s.tpr), sgn(s.tpr - a.tpr, 0, 1), `${s.tp} of ${c.pos.length} found`],
+    ["Wrong calls", String(s.fp), sgn(s.fp - a.fp, 0), `on the ROC this is only FPR ${pct(s.fpr)}`],
+    ["F1", s.f1.toFixed(3), sgn(s.f1 - a.f1, 3), ""],
+  ];
+  $("tilesPR").innerHTML = tiles.map(([l, v, d, x]) => `<div class="tile"><div class="lbl">${l}</div><div class="v">${v}</div><div class="d">${d}${x ? " · " + x : ""}</div></div>`).join("");
+}
+function drawTAP() {
+  const w = 170, sx = v => 6 + Math.max(0, Math.min(1, v)) * (w - 12);
+  const strip = r => `<svg viewBox="0 0 ${w} 18" style="width:${w}px;height:18px;display:inline-block;vertical-align:middle">
+      <line x1="6" x2="${w - 6}" y1="9" y2="9" stroke="#e4e3df"/>
+      ${r.chance == null ? "" : `<line x1="${sx(r.chance)}" x2="${sx(r.chance)}" y1="3" y2="15" stroke="#a3a29e" stroke-width="2"/>`}
+      <line x1="${sx(r.ci_low)}" x2="${sx(r.ci_high)}" y1="9" y2="9" stroke="#1f4e79" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="${sx(r.ap)}" cy="9" r="3.6" fill="#1f4e79" stroke="#fff" stroke-width="1"/>
+      <circle cx="${sx(r.auroc)}" cy="9" r="3.2" fill="#fff" stroke="#c0392b" stroke-width="1.5"/></svg>`;
+  const keys = Object.fromEntries(C.map(c => [c.key, c.k])), na = '<span class="na">&lt;NA&gt;</span>';
+  const rows = AP_TBL.map(r => {
+    const k = keys[r.class], cls = k != null ? `click${k === state.sel ? " sel" : ""}` : "extra";
+    return `<tr class="${cls}" ${k != null ? `data-k="${k}"` : ""}><th>${r.class}</th><td class="txt">${r.name}</td>
+      <td>${r.n_pos ?? na}</td><td>${f(r.chance, 3)}</td><td><b>${f(r.ap, 3)}</b></td><td>${f(r.ci_low, 3)}</td><td>${f(r.ci_high, 3)}</td><td>${f(r.auroc, 3)}</td>
+      <td>${r.called ?? na}</td><td>${r.right ?? na}</td><td>${f(r.prec, 3)}</td><td>${f(r.rec, 3)}</td><td>${f(r.ap_val, 3)}</td></tr>`;
+  }).join("");
+  $("tap").innerHTML = `<thead><tr><th>class</th><th style="text-align:left">name</th><th>n_pos</th><th>chance</th><th>ap</th><th>ci_low</th><th>ci_high</th><th>auroc</th>
+    <th>called</th><th>right</th><th>argmax precision</th><th>argmax recall</th><th>ap_val</th>
+    <th style="text-align:left"></th></tr></thead><tbody>${rows}</tbody>`;
+  $("tap").querySelectorAll("tbody tr[data-k]").forEach(tr => tr.onclick = () => select(+tr.dataset.k));
+}
+(function bindPR() {
+  const svg = $("pr"); let drag = false;
+  const pick = ev => {
+    const p = svgPoint(svg, ev), { X, Y } = svg._m; let best = null, bd = Infinity;
+    for (const q of cur().pr.pts) { const d = (X(q.rec) - p.x) ** 2 + (Y(q.prec) - p.y) ** 2; if (d < bd) { bd = d; best = q; } }
+    return best;
+  };
+  svg.addEventListener("pointerdown", ev => { drag = true; svg.setPointerCapture(ev.pointerId); hideTip(); setThr(pick(ev).t); });
+  svg.addEventListener("pointermove", ev => {
+    const q = pick(ev);
+    if (drag) return setThr(q.t);
+    showTip(ev, `threshold ${fmtT(q.t)}<br>recall ${q.rec.toFixed(3)} · precision ${q.prec.toFixed(3)}<br>${q.tp} right of ${q.tp + q.fp} calls (${q.fp} wrong)<br><span style="color:var(--muted)">click to use this point</span>`);
+  });
+  const end = () => drag = false;
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end); svg.addEventListener("pointerleave", hideTip);
+})();
+
+// ---------- pages ----------
+const PAGES = ["roc", "all", "pr", "auroc"];
+function showPage() {
+  const h = location.hash.slice(1).replace(/-page$/, ""), p = PAGES.includes(h) ? h : "roc";
+  PAGES.forEach(q => $("page-" + q).classList.toggle("active", q === p));
+  document.querySelectorAll(".nav a").forEach(a => a.dataset.page === p ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  hideTip();
+}
+addEventListener("hashchange", () => { showPage(); scrollTo(0, 0); });
+showPage();
 render();
 </script>
 </body>
