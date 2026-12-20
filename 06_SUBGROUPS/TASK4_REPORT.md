@@ -1,13 +1,13 @@
 # TASK4_REPORT — Subgroup analysis: does the model perform equally well across patient groups and image sources?
 
-*Owner: Theodosios Kakos · AIDL_B_CS02, Topic 5 · Last updated: 2026-12-12*
+*Owner: Theodosios Kakos · AIDL_B_CS02, Topic 5 · Last updated: 2026-12-17 (training seeds 43 and 44 added, §5.2)*
 *Labels: **[FACT]** checked in code/data · **[FINDING]** our experimental result · **[ASSUMPTION]** interpretation, not verified · **[REC]** recommendation*
 
 ---
 
 ## 1. What we do, in plain words
 
-A classifier can have a good overall score and still miss more melanomas in one group of patients. We check this for the selected model of the project (`d_finetune_aug`, EfficientNet-B0, seed 42). We split its test-set predictions by **age**, **sex**, **anatomical site** and **image source**, and ask two questions:
+A classifier can have a good overall score and still miss more melanomas in one group of patients. We check this for the selected model of the project (`d_finetune_aug`, EfficientNet-B0). The detailed analysis uses training seed 42; the same code was rerun on seeds 43 and 44 to check which findings are stable (§5.2). We split its test-set predictions by **age**, **sex**, **anatomical site** and **image source**, and ask two questions:
 
 1. Is performance different between groups, beyond what chance would produce?
 2. If yes, is the difference caused by the group itself, or by the fact that the groups contain different diagnoses?
@@ -67,7 +67,9 @@ The threshold follows from the standard error of a proportion, SE = √(s(1−s)
 
 Balanced accuracy is reported but not tested, because it averages over different sets of classes in each group and is the metric most affected by class mix. Random number generators use seed 42, so reruns give identical numbers.
 
-## 4. Results (V2b, final)
+## 4. Results (V2b, seed 42)
+
+This section reports the main run (seed 42). Which of these findings hold for seeds 43 and 44 is shown in §5.2; read the two together.
 
 ### 4.1 Overall [FINDING]
 
@@ -108,8 +110,8 @@ With the rules of §3.3, the groups with ≥ 10 melanomas are: ages 45–59 (17)
 *Figure: melanoma sensitivity (left) and AUROC (right) per group with 95% intervals; dashed line = overall value; orange = rosendahl. Axis labels are in Greek, as written by the notebook.*
 
 - Age, sex and site: values overlap widely. Intervals are 27–47 points wide because each group has 11–34 melanomas.
-- Image source: the rosendahl interval lies entirely below the overall sensitivity (0.72) and does not overlap with vidir_modern. **12 of the 17 missed melanomas come from rosendahl**, which holds 38% of the melanomas.
-- The AUROC of rosendahl is the same as in V1 (0.79 → 0.80) while its sensitivity is lower (0.60 → 0.48). The model still ranks melanomas above nevi about as well, but gives them probabilities too low to win the argmax. [ASSUMPTION: a calibration problem specific to this source.]
+- Image source: the rosendahl interval lies entirely below the overall sensitivity (0.72) and does not overlap with vidir_modern. **12 of the 17 missed melanomas come from rosendahl**, which holds 38% of the melanomas. This large gap is specific to seed 42: on seeds 43 and 44 rosendahl sensitivity is 0.78 (§5.2).
+- The AUROC of rosendahl is the same as in V1 (0.79 → 0.80) while its sensitivity is lower (0.60 → 0.48). The model still ranks melanomas above nevi about as well, but gives them probabilities too low to win the argmax. [ASSUMPTION: a calibration problem specific to this source; see §5.3.]
 - Balanced accuracy differs between ages 45–59 (0.94) and 60–74 (0.75), but these groups contain 83% and 52% nevi and their AUROC does not differ; this reflects class mix, not age.
 
 ### 4.4 Tests [FINDING]
@@ -154,10 +156,12 @@ Adding the class moves the odds ratio away from 1, not towards it. For lesions o
 | rosendahl | 125 | 16 | 0.87 [0.80, 0.92] | 9/53 (17%) |
 | vidir_modern | 145 | 26 | 0.82 [0.75, 0.88] | 22/96 (23%) |
 
-- **vidir_molemax:** no false alarm, as in V1 (0/408). The perfect score is therefore **not** caused by leakage, which we had suspected after V1. [ASSUMPTION] Because this source contains almost only nevi and its images have a distinct colour signature (§6), the model may have learned the source as a cue for "benign" (shortcut learning). This cannot be tested: there is no melanoma from this source in the test set.
-- **rosendahl vs vidir_modern:** the model works at different operating points: "reluctant" on rosendahl (sensitivity 0.48, specificity 0.87) and "eager" on vidir_modern (0.85 and 0.82). One decision threshold does not fit both sources.
+- **vidir_molemax:** no false alarm, as in V1 (0/408). The near-perfect score is therefore **not** caused by leakage, which we had suspected after V1. On seeds 43 and 44 there are 7 and 2 false alarms out of 395 (specificity 0.98 and 0.995). [ASSUMPTION] Because this source contains almost only nevi and its images have a distinct colour signature (§6), the model may have learned the source as a cue for "benign" (shortcut learning). This cannot be tested: there is no melanoma from this source in the test set.
+- **rosendahl vs vidir_modern:** on seed 42 the model works at different operating points: "reluctant" on rosendahl (sensitivity 0.48, specificity 0.87) and "eager" on vidir_modern (0.85 and 0.82). One decision threshold does not fit both sources.
 
-## 5. V1 vs V2b: does the finding depend on the split?
+## 5. Robustness: does the finding depend on the split or on the training seed?
+
+### 5.1 V1 vs V2b (seed 42)
 
 | | V1 (image-level) | V2b (lesion-level) |
 |---|---|---|
@@ -168,7 +172,37 @@ Adding the class moves the odds ratio away from 1, not towards it. For lesions o
 | Specificity vidir_molemax | 1.000 (0/408) | 1.000 (0/395) |
 | Age, sex, site | no difference | no difference |
 
-**[FINDING]** On both splits the image source is the only variable with a significant effect, and on both it survives adjustment for class. The finding is not an artefact of the split.
+### 5.2 Training seeds 42, 43 and 44 [FINDING]
+
+Task 2 showed that seed 42 is the most favourable V2b seed for balanced accuracy (0.776 vs 0.718 and 0.735, per image) but the least favourable for melanoma sensitivity (0.736 vs 0.809 and 0.827). We therefore reran the unchanged notebook on the predictions of seeds 43 and 44, for both splits (`T4_03`–`T4_06`). Everything else (rules, tests, random-number seed of the bootstrap and permutation) is identical. Full table: [`results/seeds_summary.csv`](results/seeds_summary.csv).
+
+| Per lesion | V2b s42 | V2b s43 | V2b s44 | V1 s42 | V1 s43 | V1 s44 |
+|---|---|---|---|---|---|---|
+| Melanoma sensitivity, all | 0.72 | 0.82 | 0.85 | 0.80 | 0.79 | 0.83 |
+| Sensitivity rosendahl | **0.48** (11/23) | 0.78 (18/23) | 0.78 (18/23) | 0.60 (18/30) | 0.67 (20/30) | 0.77 (23/30) |
+| Sensitivity vidir_modern | 0.85 (28/33) | 0.85 (28/33) | 0.91 (30/33) | 0.89 (63/71) | 0.83 (59/71) | 0.86 (61/71) |
+| p_Holm, sensitivity by source | **0.04** | 1.00 | 1.00 | **0.02** | 0.57 | 1.00 |
+| AUROC rosendahl / vidir_modern | 0.80 / 0.90 | 0.78 / 0.90 | 0.76 / 0.91 | 0.79 / 0.95 | 0.84 / 0.93 | 0.80 / 0.92 |
+| p_Holm, AUROC by source | 0.94 | 0.30 | 0.16 | **0.008** | 0.21 | 0.12 |
+| Odds ratio rosendahl, adjusted for class [95% CI] | **0.45** [0.26, 0.77] | 0.73 [0.44, 1.23] | 0.63 [0.37, 1.07] | **0.29** [0.18, 0.48] | **0.41** [0.26, 0.65] | **0.45** [0.28, 0.72] |
+| Smallest p_Holm for age, sex, site | 1.00 | 0.33 | 0.86 | 1.00 | 0.57 | 0.62 |
+| False melanoma alarms, vidir_molemax | 0/395 | 7/395 | 2/395 | 0/408 | 0/408 | 0/408 |
+
+**What holds on every run:**
+- **Age, sex and anatomical site:** no significant difference in any of the six runs.
+- **Image source, direction:** rosendahl has a lower melanoma-vs-nevus AUROC (0.76–0.84 vs 0.90–0.95) and an odds ratio of a correct prediction below 1 after adjusting for class (0.29–0.73) in all six runs.
+
+**What does not hold:**
+- **The melanoma sensitivity gap.** The collapse to 0.48 on rosendahl is specific to V2b seed 42. On seeds 43 and 44 rosendahl finds 18 of 23 melanomas (0.78) and the difference from vidir_modern is not significant.
+- **Statistical significance on V2b.** On the honest split, the source effect is significant only for seed 42; for seeds 43 and 44 the adjusted odds ratio has a confidence interval that includes 1 (p = 0.24 and 0.09). On V1 it is significant for all three seeds.
+
+**Conclusion of §5:** the image source is the only variable with a consistent effect, but on the lesion-level split it is a **consistent tendency of moderate size, statistically significant in one of three seeds**, not a robust large drop in sensitivity. With 23 rosendahl melanomas in the V2b test set, the analysis has little power to settle it.
+
+### 5.3 Link with calibration (Task 3) [FINDING + ASSUMPTION]
+
+Task 3 ([`04_MODEL_CALIBRATION/calibration_analysis.ipynb`](../04_MODEL_CALIBRATION/calibration_analysis.ipynb), V2b, seed 42) shows that the model over-predicts melanoma overall: the mean P(mel) is 1.5 times the true melanoma share, which it attributes to the class-balanced sampler. Temperature scaling (T = 1.86) improves overall calibration (ECE 0.090 → 0.031) but not the per-class shift (melanoma ECE 0.070 → 0.069).
+
+Per source, the picture differs. In all six runs, true melanomas from rosendahl receive a lower probability of melanoma than those from vidir_modern (median P(mel) 0.48–0.94 vs 0.87–1.00). [ASSUMPTION] Calibration therefore differs by source as well as by class. A single temperature cannot correct either; per-source checks of calibration and thresholds would be needed before deployment at a new clinic.
 
 ## 6. Link with the skin-tone (ITA) analysis
 
@@ -182,25 +216,25 @@ The course instructor asked whether skin tone can be estimated from the images. 
 
 This led to a hypothesis: **the image source leaves a signature in the image that the model can pick up.**
 
-**After the model analysis — what the predictions showed [FINDING]:** the image source is the only variable that changes performance (§4.4–§5), and the source that looks "darkest" by ITA (vidir_molemax) is the one where the model never raises a false alarm (§4.6).
+**After the model analysis — what the predictions showed [FINDING]:** the image source is the only variable with a consistent effect on performance (§4.4–§5), and the source that looks "darkest" by ITA (vidir_molemax) is the one where the model almost never raises a false alarm (0–7 of 395 across seeds, §4.6).
 
 **Conclusion.** Both analyses point the same way: in HAM10000, where an image comes from matters more for the model than who the patient is. Fairness across skin tones **cannot be evaluated** with this dataset: ITA here measures the device rather than the skin, and dark skin is not represented. [REC] A skin-type evaluation needs a dataset with documented skin type, such as Fitzpatrick17k (Groh et al., 2021) or DDI (Daneshjou et al., 2022).
 
 ## 7. Limitations
 
-1. **One model, one seed** (`d_finetune_aug`, seed 42), as agreed with the team. Task 2 shows the spread over seeds 42–44 for overall metrics; subgroup results were not repeated per seed.
+1. **One model, three seeds.** The detailed analysis is on seed 42; seeds 43 and 44 were rerun with the same code (§5.2). The large sensitivity gap on rosendahl does not replicate across seeds; only the direction of the source effect does.
 2. **Small groups.** The V2b test set has 61 melanomas; intervals are wide and the tests have low power. "No difference found" for age, sex and site does not mean "no difference".
 3. **Source = device + clinic + country + population.** In HAM10000 these coincide (rosendahl is a single Australian practice). We cannot say whether the device, the patients or the case mix within a class causes the effect.
 4. **vidir_molemax has no melanoma** in the V2b test set, so the model's sensitivity on this source is unknown.
-5. **The source effect on sensitivity is borderline** after Holm (p_Holm = 0.04); the adjusted logistic regression (p = 0.004) and the V1 replication support it.
+5. **The source effect is not robust in significance on V2b.** It is significant for seed 42 only (sensitivity p_Holm = 0.04; adjusted OR p = 0.004); for seeds 43 and 44 the adjusted OR interval includes 1. Its direction is the same in all six runs.
 6. **Skin type** could not be analysed (§6).
 
 ## 8. Clinical implication
 
-- On images like those from the rosendahl practice, the model misses about one melanoma in two. A model trained mostly on Vienna images **should not be used at another clinic or with another device without local validation**. [REC]
-- The different operating points per source suggest **per-source calibration or threshold selection** before use (link with Task 3, calibration). [REC]
+- On images like those from the rosendahl practice, the model performs consistently worse (lower AUROC in every run); depending on the training seed it misses between 22% and 52% of rosendahl melanomas on the lesion-level split. A model trained mostly on Vienna images **should not be used at another clinic or with another device without local validation**. [REC]
+- The lower melanoma probabilities on rosendahl (§5.3) suggest **per-source calibration or threshold selection** before use (link with Task 3, calibration). [REC]
 - The model can give different answers for different photos of the same lesion (one lesion in three in V2b). [REC] Aggregating several photos per lesion is safer than relying on a single image.
-- More training images from under-represented sources, and an external test set from a new clinic, are the direct next steps. [REC]
+- More training images from under-represented sources, and an external test set from a new clinic, are the direct next steps. A larger test set per source is also needed to decide whether the source effect on sensitivity is real. [REC]
 
 ## 9. Files
 

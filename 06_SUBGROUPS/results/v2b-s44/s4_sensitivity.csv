@@ -1,0 +1,15 @@
+μεταβλητή,ομάδα,n_mel,TP,FN,sensitivity,CI_low,CI_high,αρκετά
+age_grp,45-59,17,16,1,0.941,0.73,0.99,True
+age_grp,60-74,22,17,5,0.773,0.566,0.899,True
+age_grp,75+,16,15,1,0.938,0.717,0.989,True
+age_grp,<45,6,4,2,0.667,0.3,0.903,False
+sex_grp,female,27,22,5,0.815,0.633,0.918,True
+sex_grp,male,34,30,4,0.882,0.734,0.953,True
+site_grp,head/neck,11,10,1,0.909,0.623,0.984,True
+site_grp,lower extremity,9,8,1,0.889,0.565,0.98,False
+site_grp,other,3,2,1,0.667,0.208,0.939,False
+site_grp,trunk,26,24,2,0.923,0.759,0.979,True
+site_grp,upper extremity,12,8,4,0.667,0.391,0.862,True
+device,rosendahl,23,18,5,0.783,0.581,0.903,True
+device,vidir_modern,33,30,3,0.909,0.764,0.969,True
+device,vienna_dias,5,4,1,0.8,0.376,0.964,False
